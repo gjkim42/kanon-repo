@@ -27,6 +27,8 @@ pending changes before requesting a review so the reviewer sees them.
 1. **Request a review.** Record the current remote head SHA, existing review
    check IDs, and review comment timestamps. Post exactly `/kelos review` with
    `gh pr comment <number> --repo <owner/repo> --body '/kelos review'`.
+   Save the returned comment URL for cleanup, keeping the URLs from every
+   iteration of this run.
 2. **Wait for this review.** Discover the Kelos review check created for this
    request on the recorded SHA, and poll that check until it completes. Wait
    for it to appear even if older checks have already passed; do not post
@@ -60,6 +62,12 @@ Stop and report the blocker if the review check fails, is cancelled, cannot
 run, or completes without a usable verdict, or if repeated iterations cannot
 make progress on the same unresolved finding. Do not spin on failed tooling
 or silently treat a blocked review as approval.
+
+When the loop ends, whether approved or blocked, delete only the trigger
+comments recorded during this run. For each saved URL, take the numeric ID
+after `#issuecomment-` and run
+`gh api --method DELETE repos/<owner>/<repo>/issues/comments/<id>`.
+If cleanup fails for a comment, continue with the others and report its URL.
 
 On success, report the PR link, final commit, approval result, and validation.
 If finalization changed the SHA, identify the reviewed commit separately from
